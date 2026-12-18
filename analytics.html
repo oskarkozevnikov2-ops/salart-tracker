@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Аналитика доходов и расходов — Личный Бюджет">
+    <title>Личный Бюджет — Аналитика</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="analytics">
+    <div class="app-shell">
+
+        <!-- Левая панель навигации и срезов -->
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-icon">₽</span>
+                <span>FinTracker</span>
+            </div>
+
+            <div>
+                <p class="sidebar-group-title">Разделы</p>
+                <nav class="sidebar-nav" aria-label="Навигация по разделам">
+                    <a href="index.html" class="nav-link">Главная</a>
+                    <a href="transactions.html" class="nav-link">Транзакции</a>
+                    <a href="analytics.html" class="nav-link active">Аналитика</a>
+                </nav>
+            </div>
+
+            <div>
+                <p class="sidebar-group-title">Период</p>
+                <div class="slicer-grid" role="group" aria-label="Период аналитики">
+                    <button type="button" class="period-btn active" data-period="month">Текущий месяц</button>
+                    <button type="button" class="period-btn" data-period="prev_month">Прошлый месяц</button>
+                    <button type="button" class="period-btn" data-period="quarter">3 месяца</button>
+                    <button type="button" class="period-btn" data-period="all">Всё время</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Основная рабочая область -->
+        <div class="workspace">
+            <header class="topbar">
+                <h1 class="page-title">Доходы и расходы — Аналитика</h1>
+                <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-label="Переключить тему">🌙 Тёмная</button>
+            </header>
+
+            <main class="content-area">
+                <!-- Верхний ряд KPI -->
+                <section class="kpi-row" aria-label="Ключевые показатели">
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <div class="kpi-text">
+                                <p class="kpi-label">Доходы</p>
+                                <p class="kpi-value" id="analytics-income">0,00 ₽</p>
+                            </div>
+                            <svg class="kpi-sparkline" id="analytics-spark-income" viewBox="0 0 80 36" aria-hidden="true"></svg>
+                        </div>
+                        <div class="kpi-bar-row">
+                            <div class="kpi-bar-track"><div class="kpi-bar-fill blue" style="width: 100%"></div></div>
+                            <span class="kpi-bar-pct">100%</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <div class="kpi-text">
+                                <p class="kpi-label">Норма сбережений</p>
+                                <p class="kpi-value" id="analytics-savings">0%</p>
+                            </div>
+                            <svg class="kpi-donut" id="analytics-donut-savings" viewBox="0 0 48 48" aria-hidden="true"></svg>
+                        </div>
+                        <div class="kpi-bar-row">
+                            <div class="kpi-bar-track"><div class="kpi-bar-fill orange" id="analytics-bar-savings" style="width: 0%"></div></div>
+                            <span class="kpi-bar-pct" id="analytics-pct-savings">0%</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <div class="kpi-text">
+                                <p class="kpi-label">Расходы</p>
+                                <p class="kpi-value" id="analytics-expense">0,00 ₽</p>
+                            </div>
+                            <svg class="kpi-sparkline" id="analytics-spark-expense" viewBox="0 0 80 36" aria-hidden="true"></svg>
+                        </div>
+                        <div class="kpi-bar-row">
+                            <div class="kpi-bar-track"><div class="kpi-bar-fill purple" id="analytics-bar-expense" style="width: 0%"></div></div>
+                            <span class="kpi-bar-pct" id="analytics-pct-expense">0%</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <div class="kpi-text">
+                                <p class="kpi-label">Чистый итог</p>
+                                <p class="kpi-value" id="analytics-net">0,00 ₽</p>
+                            </div>
+                            <svg class="kpi-sparkline" id="analytics-spark-net" viewBox="0 0 80 36" aria-hidden="true"></svg>
+                        </div>
+                        <div class="kpi-bar-row">
+                            <div class="kpi-bar-track"><div class="kpi-bar-fill teal" id="analytics-bar-net" style="width: 0%"></div></div>
+                            <span class="kpi-bar-pct" id="analytics-pct-net">0%</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Средняя секция: Графики слева + Структура расходов справа -->
+                <div class="analytics-grid">
+                    <div class="analytics-col">
+                        <!-- Линейный график доходов и расходов -->
+                        <section class="bi-card">
+                            <div class="card-header">
+                                <div>
+                                    <h2 class="card-title">Доходы и расходы</h2>
+                                    <p class="card-subtitle">Динамика за 6 месяцев</p>
+                                </div>
+                                <div class="chart-legend">
+                                    <span class="legend-item"><span class="legend-dot blue"></span> доходы</span>
+                                    <span class="legend-item"><span class="legend-dot purple"></span> расходы</span>
+                                    <span class="legend-item"><span class="legend-dot orange"></span> итог</span>
+                                </div>
+                            </div>
+                            <div class="line-chart-wrap" id="analytics-line-chart"></div>
+                        </section>
+
+                        <!-- Столбчатая диаграмма расходов и доходов -->
+                        <section class="bi-card">
+                            <div class="card-header">
+                                <div>
+                                    <h2 class="card-title">Помесячное сравнение</h2>
+                                    <p class="card-subtitle">Последние 6 месяцев</p>
+                                </div>
+                                <div class="chart-legend">
+                                    <span class="legend-item"><span class="legend-dot blue"></span> доходы</span>
+                                    <span class="legend-item"><span class="legend-dot purple"></span> расходы</span>
+                                </div>
+                            </div>
+                            <div id="analytics-monthly-chart" class="monthly-chart">
+                                <p class="empty-state">Недостаточно данных для построения графика.</p>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Структура расходов (правая высокая карточка как на референсе) -->
+                    <section class="bi-card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Структура расходов</h2>
+                                <p class="card-subtitle">По категориям</p>
+                            </div>
+                        </div>
+                        <div id="analytics-expense-categories" class="breakdown-list">
+                            <p class="empty-state">Нет данных о расходах за выбранный период.</p>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Нижняя карточка: Доходы по категориям -->
+                <section class="bi-card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Структура доходов</h2>
+                            <p class="card-subtitle">По категориям</p>
+                        </div>
+                    </div>
+                    <div id="analytics-income-categories" class="breakdown-list">
+                        <p class="empty-state">Нет данных о доходах за выбранный период.</p>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+    </div>
+
+    <script src="script.js" defer></script>
+</body>
+</html>

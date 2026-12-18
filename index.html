@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Веб-приложение для учёта личных доходов и расходов">
+    <title>Личный Бюджет — Главная</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home">
+    <div class="app-shell">
+
+        <!-- Левая панель навигации -->
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-icon">₽</span>
+                <span>FinTracker</span>
+            </div>
+
+            <div>
+                <p class="sidebar-group-title">Разделы</p>
+                <nav class="sidebar-nav" aria-label="Навигация по разделам">
+                    <a href="index.html" class="nav-link active">Главная</a>
+                    <a href="transactions.html" class="nav-link">Транзакции</a>
+                    <a href="analytics.html" class="nav-link">Аналитика</a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Основная рабочая область -->
+        <div class="workspace">
+            <header class="topbar">
+                <h1 class="page-title">Доходы и расходы — Главная</h1>
+                <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-label="Переключить тему">🌙 Тёмная</button>
+            </header>
+
+            <main class="content-area">
+                <!-- Верхний ряд KPI -->
+                <section class="kpi-row" aria-label="Ключевые показатели">
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <div class="kpi-text">
+                                <p class="kpi-label">Доходы (месяц)</p>
+                                <p class="kpi-value" id="monthly-income">0,00 ₽</p>
+                            </div>
+                            <svg class="kpi-sparkline" id="spark-income" viewBox="0 0 80 36" aria-hidden="true"></svg>
+                        </div>
+                        <div class="kpi-bar-row">
+                            <div class="kpi-bar-track"><div class="kpi-bar-fill blue" id="bar-income" style="width: 100%"></div></div>
+                            <span class="kpi-bar-pct" id="pct-income">100%</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <div class="kpi-text">
+                                <p class="kpi-label">Текущий баланс</p>
+                                <p class="kpi-value" id="current-balance">0,00 ₽</p>
+                            </div>
+                            <svg class="kpi-donut" id="donut-savings" viewBox="0 0 48 48" aria-hidden="true"></svg>
+                        </div>
+                        <div class="kpi-bar-row">
+                            <div class="kpi-bar-track"><div class="kpi-bar-fill orange" id="bar-balance" style="width: 0%"></div></div>
+                            <span class="kpi-bar-pct" id="pct-balance">0%</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <div class="kpi-text">
+                                <p class="kpi-label">Расходы (месяц)</p>
+                                <p class="kpi-value" id="monthly-expense">0,00 ₽</p>
+                            </div>
+                            <svg class="kpi-sparkline" id="spark-expense" viewBox="0 0 80 36" aria-hidden="true"></svg>
+                        </div>
+                        <div class="kpi-bar-row">
+                            <div class="kpi-bar-track"><div class="kpi-bar-fill purple" id="bar-expense" style="width: 0%"></div></div>
+                            <span class="kpi-bar-pct" id="pct-expense">0%</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-top">
+                            <div class="kpi-text">
+                                <p class="kpi-label">Итог месяца</p>
+                                <p class="kpi-value" id="monthly-net">0,00 ₽</p>
+                            </div>
+                            <svg class="kpi-sparkline" id="spark-net" viewBox="0 0 80 36" aria-hidden="true"></svg>
+                        </div>
+                        <div class="kpi-bar-row">
+                            <div class="kpi-bar-track"><div class="kpi-bar-fill teal" id="bar-net" style="width: 0%"></div></div>
+                            <span class="kpi-bar-pct" id="pct-net">0%</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Сетка: Форма + Последние операции -->
+                <div class="home-grid">
+                    <section class="bi-card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Добавить операцию</h2>
+                                <p class="card-subtitle">Быстрый ввод дохода или расхода</p>
+                            </div>
+                        </div>
+
+                        <form id="transaction-form" class="transaction-form" novalidate>
+                            <div class="form-group">
+                                <span class="form-label">Тип операции</span>
+                                <div class="type-toggle" role="group" aria-label="Тип операции">
+                                    <button type="button" class="type-btn active" data-type="income">Доход</button>
+                                    <button type="button" class="type-btn" data-type="expense">Расход</button>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="amount" class="form-label">Сумма</label>
+                                    <input type="number" id="amount" class="form-input"
+                                           placeholder="0.00" step="0.01" min="0.01" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="date" class="form-label">Дата</label>
+                                    <input type="date" id="date" class="form-input" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="category" class="form-label">Категория</label>
+                                    <select id="category" class="form-select" required>
+                                        <option value="">Выберите категорию</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="description" class="form-label">Описание (необязательно)</label>
+                                    <input type="text" id="description" class="form-input"
+                                           placeholder="Например: Зарплата за декабрь" maxlength="100">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="submit-btn">Добавить операцию</button>
+                            <p class="form-error" id="form-error" role="alert" hidden></p>
+                        </form>
+                    </section>
+
+                    <section class="bi-card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Последние операции</h2>
+                                <p class="card-subtitle">Недавние записи</p>
+                            </div>
+                            <a href="transactions.html" class="card-link">Все транзакции →</a>
+                        </div>
+                        <div class="transactions-list" id="recent-transactions-list">
+                            <p class="empty-state">Пока нет операций. Добавьте первую!</p>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <script src="script.js" defer></script>
+</body>
+</html>

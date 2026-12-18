@@ -1,0 +1,831 @@
+:root {
+    /* BI Dashboard Палитра */
+    --color-blue: #4a90e2;
+    --color-blue-light: #a8ccf0;
+    --color-orange: #ec8d5b;
+    --color-purple: #a389d4;
+    --color-purple-light: #d6c9ef;
+    --color-teal: #2ec4b6;
+
+    --color-income: #4a90e2;
+    --color-expense: #a389d4;
+    --color-danger: #e05260;
+    --color-danger-light: #fde8ea;
+
+    --color-text: #1f2937;
+    --color-text-muted: #6b7280;
+    --color-text-light: #9ca3af;
+
+    --color-bg-canvas: #f0f2f5;
+    --color-bg-sidebar: #f7f8fa;
+    --color-white: #ffffff;
+    --color-border: #e2e5ea;
+    --color-gridline: #eef0f3;
+
+    /* Отступы и размеры */
+    --sidebar-width: 220px;
+    --radius-sm: 3px;
+    --radius-md: 4px;
+    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06);
+
+    /* Шрифты */
+    --font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto,
+                   Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+
+:root[data-theme="dark"] {
+    --color-text: #f3f4f6;
+    --color-text-muted: #9ca3af;
+    --color-text-light: #6b7280;
+
+    --color-bg-canvas: #11141a;
+    --color-bg-sidebar: #161a22;
+    --color-white: #1c212b;
+    --color-border: #2c3340;
+    --color-gridline: #252b36;
+    --shadow-card: 0 1px 4px rgba(0, 0, 0, 0.35);
+
+    --color-danger-light: #3b1d22;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-family);
+    background-color: var(--color-bg-canvas);
+    color: var(--color-text);
+    line-height: 1.45;
+    min-height: 100vh;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==================== LAYOUT SHELL ==================== */
+
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: var(--sidebar-width);
+    background: var(--color-bg-sidebar);
+    border-right: 1px solid var(--color-border);
+    padding: 1rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    flex-shrink: 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.35rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--color-text);
+    letter-spacing: -0.01em;
+}
+
+.brand-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: var(--color-text);
+    color: var(--color-white);
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+}
+
+.sidebar-group-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    margin-bottom: 0.5rem;
+    padding: 0 0.25rem;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: var(--color-text);
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.65rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.nav-link:hover {
+    background: #eef4fc;
+    border-left-color: var(--color-blue-light);
+}
+
+.nav-link.active {
+    border-left-color: var(--color-blue);
+    background: #f4f8fd;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+:root[data-theme="dark"] .nav-link:hover,
+:root[data-theme="dark"] .period-btn:hover {
+    background: #232a38;
+}
+
+:root[data-theme="dark"] .nav-link.active,
+:root[data-theme="dark"] .period-btn.active {
+    background: #212b3d;
+}
+
+/* Слайсер-кнопки в сайдбаре (для периода аналитики) */
+.slicer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+}
+
+.period-btn {
+    width: 100%;
+    text-align: left;
+    padding: 0.42rem 0.6rem;
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid transparent;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.8rem;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.period-btn:hover {
+    background: #eef4fc;
+}
+
+.period-btn.active {
+    border-left-color: var(--color-blue);
+    background: #f4f8fd;
+    font-weight: 600;
+}
+
+/* ==================== MAIN WORKSPACE ==================== */
+
+.workspace {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    background: var(--color-white);
+    border-bottom: 1px solid var(--color-border);
+    padding: 0.9rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.page-title {
+    font-size: 1.45rem;
+    font-weight: 400;
+    color: var(--color-text);
+    letter-spacing: -0.01em;
+}
+
+.theme-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.75rem;
+    background: var(--color-bg-sidebar);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.theme-toggle-btn:hover {
+    border-color: var(--color-blue);
+}
+
+.content-area {
+    padding: 1rem 1.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    max-width: 1320px;
+    width: 100%;
+}
+
+/* ==================== KPI ROW ==================== */
+
+.kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.85rem;
+}
+
+.kpi-card {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    padding: 0.85rem 0.9rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.55rem;
+    min-width: 0;
+}
+
+.kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.kpi-text {
+    min-width: 0;
+}
+
+.kpi-label {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    margin-bottom: 0.25rem;
+}
+
+.kpi-value {
+    font-size: clamp(1rem, 1.4vw, 1.3rem);
+    font-weight: 600;
+    color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.kpi-value.negative {
+    color: var(--color-danger);
+}
+
+.kpi-sparkline {
+    width: 62px;
+    height: 32px;
+    flex-shrink: 0;
+}
+
+.kpi-donut {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+}
+
+.kpi-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.kpi-bar-track {
+    flex: 1;
+    height: 4px;
+    background: var(--color-gridline);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.kpi-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+}
+
+.kpi-bar-fill.blue   { background: var(--color-blue); }
+.kpi-bar-fill.orange { background: var(--color-orange); }
+.kpi-bar-fill.purple { background: var(--color-purple); }
+.kpi-bar-fill.teal   { background: var(--color-teal); }
+
+.kpi-bar-pct {
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+/* ==================== BI CARDS & GRIDS ==================== */
+
+.bi-card {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    padding: 0.95rem 1.1rem;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.card-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.card-subtitle {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    margin-top: 0.1rem;
+}
+
+.card-link {
+    font-size: 0.8rem;
+    color: var(--color-blue);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.card-link:hover {
+    text-decoration: underline;
+}
+
+.home-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+    align-items: start;
+}
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 0.85rem;
+    align-items: stretch;
+}
+
+.analytics-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.analytics-bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+}
+
+/* ==================== ФОРМЫ И ФИЛЬТРЫ ==================== */
+
+.form-group {
+    margin-bottom: 0.75rem;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.form-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    margin-bottom: 0.3rem;
+}
+
+.form-input,
+.form-select {
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    font-family: inherit;
+    background: var(--color-white);
+    color: var(--color-text);
+    transition: border-color 0.15s;
+}
+
+.form-input:focus,
+.form-select:focus {
+    outline: none;
+    border-color: var(--color-blue);
+}
+
+.type-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+
+.type-btn {
+    padding: 0.5rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-white);
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--color-text);
+    transition: all 0.15s;
+}
+
+.type-btn:hover {
+    background: var(--color-bg-canvas);
+}
+
+.type-btn.active[data-type="income"] {
+    background: var(--color-blue);
+    border-color: var(--color-blue);
+    color: var(--color-white);
+}
+
+.type-btn.active[data-type="expense"] {
+    background: var(--color-purple);
+    border-color: var(--color-purple);
+    color: var(--color-white);
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 0.6rem 1rem;
+    background: var(--color-blue);
+    color: var(--color-white);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.submit-btn:hover {
+    background: #3a7bc8;
+}
+
+.reset-btn {
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-white);
+    color: var(--color-text);
+    border-radius: var(--radius-sm);
+    font-size: 0.78rem;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.reset-btn:hover {
+    background: var(--color-bg-canvas);
+}
+
+.form-error {
+    margin-top: 0.6rem;
+    padding: 0.45rem 0.65rem;
+    background: var(--color-danger-light);
+    color: var(--color-danger);
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+}
+
+.filter-grid .form-group {
+    margin-bottom: 0;
+}
+
+.filter-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    padding: 0.65rem 1rem;
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+}
+
+.filter-summary strong { color: var(--color-text); }
+.filter-sum-income strong { color: var(--color-blue); }
+.filter-sum-expense strong { color: var(--color-purple); }
+
+/* ==================== СПИСОК ОПЕРАЦИЙ ==================== */
+
+.transactions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.transaction-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--color-gridline);
+    border-left: 3px solid transparent;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-sidebar);
+    transition: background-color 0.15s;
+}
+
+.transaction-item:hover {
+    background: var(--color-gridline);
+}
+
+.transaction-item.income { border-left-color: var(--color-blue); }
+.transaction-item.expense { border-left-color: var(--color-purple); }
+
+.transaction-icon {
+    font-size: 1.15rem;
+    width: 28px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.transaction-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.transaction-category {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.transaction-description {
+    font-size: 0.76rem;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.transaction-date {
+    font-size: 0.73rem;
+    color: var(--color-text-light);
+}
+
+.transaction-amount {
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.transaction-amount.income { color: var(--color-blue); }
+.transaction-amount.expense { color: var(--color-purple); }
+
+.delete-btn {
+    background: transparent;
+    border: none;
+    font-size: 0.95rem;
+    cursor: pointer;
+    padding: 0.25rem 0.35rem;
+    border-radius: var(--radius-sm);
+    opacity: 0.65;
+    transition: opacity 0.15s, background-color 0.15s;
+}
+
+.delete-btn:hover {
+    opacity: 1;
+    background: var(--color-danger-light);
+}
+
+.empty-state {
+    text-align: center;
+    color: var(--color-text-light);
+    padding: 1.5rem 1rem;
+    font-size: 0.85rem;
+}
+
+/* ==================== ГРАФИКИ И АНАЛИТИКА ==================== */
+
+.chart-legend {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.legend-dot {
+    width: 10px;
+    height: 3px;
+    border-radius: 1px;
+    display: inline-block;
+}
+
+.legend-dot.blue { background: var(--color-blue); }
+.legend-dot.purple { background: var(--color-purple); }
+.legend-dot.orange { background: var(--color-orange); }
+
+.line-chart-wrap {
+    width: 100%;
+    overflow: hidden;
+}
+
+.line-chart-svg {
+    width: 100%;
+    height: 210px;
+    display: block;
+}
+
+/* Вертикальная диаграмма расходов */
+.monthly-chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.5rem;
+    height: 195px;
+    padding-top: 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.chart-month {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.chart-bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+    height: 145px;
+    width: 100%;
+}
+
+.chart-bar {
+    width: 16px;
+    max-width: 45%;
+    border-radius: 2px 2px 0 0;
+    transition: height 0.3s ease;
+    min-height: 2px;
+}
+
+.chart-bar.income { background: var(--color-blue-light); }
+.chart-bar.expense { background: var(--color-purple); }
+
+.chart-month-label {
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}
+
+/* Горизонтальная структура категорий */
+.breakdown-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.breakdown-item {
+    display: grid;
+    grid-template-columns: 125px 1fr 78px;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.78rem;
+}
+
+.breakdown-name {
+    color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.breakdown-bar-bg {
+    width: 100%;
+    height: 14px;
+    background: var(--color-gridline);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.breakdown-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+}
+
+.breakdown-bar-fill.income { background: var(--color-blue-light); }
+.breakdown-bar-fill.expense { background: var(--color-purple); }
+
+.breakdown-val {
+    text-align: right;
+    font-weight: 600;
+    color: var(--color-text);
+    white-space: nowrap;
+}
+
+/* ==================== АДАПТИВНОСТЬ ==================== */
+
+@media (max-width: 1180px) {
+    .kpi-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 1024px) {
+    .kpi-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .home-grid,
+    .analytics-grid,
+    .analytics-bottom-grid {
+        grid-template-columns: 1fr;
+    }
+    .filter-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .app-shell {
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--color-border);
+        padding: 0.75rem 1rem;
+        gap: 0.75rem;
+    }
+    .sidebar-nav {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .slicer-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .topbar {
+        padding: 0.75rem 1rem;
+    }
+    .content-area {
+        padding: 0.85rem 1rem;
+    }
+}
+
+@media (max-width: 520px) {
+    .kpi-row,
+    .form-row,
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+    .breakdown-item {
+        grid-template-columns: 100px 1fr 68px;
+    }
+}

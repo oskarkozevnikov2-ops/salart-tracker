@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Транзакции и фильтрация операций — Личный Бюджет">
+    <title>Личный Бюджет — Транзакции</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="transactions">
+    <div class="app-shell">
+
+        <!-- Левая панель навигации -->
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-icon">₽</span>
+                <span>FinTracker</span>
+            </div>
+
+            <div>
+                <p class="sidebar-group-title">Разделы</p>
+                <nav class="sidebar-nav" aria-label="Навигация по разделам">
+                    <a href="index.html" class="nav-link">Главная</a>
+                    <a href="transactions.html" class="nav-link active">Транзакции</a>
+                    <a href="analytics.html" class="nav-link">Аналитика</a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Основная рабочая область -->
+        <div class="workspace">
+            <header class="topbar">
+                <h1 class="page-title">Реестр транзакций</h1>
+                <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-label="Переключить тему">🌙 Тёмная</button>
+            </header>
+
+            <main class="content-area">
+                <!-- Фильтры -->
+                <section class="bi-card" aria-label="Фильтр транзакций">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Фильтр транзакций</h2>
+                            <p class="card-subtitle">Отбор по типу, категории, дате и поиску</p>
+                        </div>
+                        <button type="button" id="reset-filters-btn" class="reset-btn">Сбросить</button>
+                    </div>
+
+                    <div class="filter-grid">
+                        <div class="form-group">
+                            <label for="filter-type" class="form-label">Тип</label>
+                            <select id="filter-type" class="form-select">
+                                <option value="all">Все операции</option>
+                                <option value="income">Только доходы</option>
+                                <option value="expense">Только расходы</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="filter-category" class="form-label">Категория</label>
+                            <select id="filter-category" class="form-select">
+                                <option value="all">Все категории</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="filter-search" class="form-label">Поиск</label>
+                            <input type="text" id="filter-search" class="form-input"
+                                   placeholder="Описание или категория...">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="filter-sort" class="form-label">Сортировка</label>
+                            <select id="filter-sort" class="form-select">
+                                <option value="date_desc">Сначала новые</option>
+                                <option value="date_asc">Сначала старые</option>
+                                <option value="amount_desc">Сначала крупные</option>
+                                <option value="amount_asc">Сначала мелкие</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="filter-date-from" class="form-label">Дата от</label>
+                            <input type="date" id="filter-date-from" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="filter-date-to" class="form-label">Дата до</label>
+                            <input type="date" id="filter-date-to" class="form-input">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Итоги по отфильтрованным операциям -->
+                <div class="filter-summary" id="filter-summary">
+                    <span>Найдено: <strong id="filter-count">0</strong></span>
+                    <span class="filter-sum-income">Доходы: <strong id="filter-income">0,00 ₽</strong></span>
+                    <span class="filter-sum-expense">Расходы: <strong id="filter-expense">0,00 ₽</strong></span>
+                </div>
+
+                <!-- Список транзакций -->
+                <section class="bi-card">
+                    <div class="card-header">
+                        <h2 class="card-title">История операций</h2>
+                    </div>
+                    <div class="transactions-list" id="transactions-list">
+                        <p class="empty-state">Пока нет операций. Добавьте первую на главной странице!</p>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+    </div>
+
+    <script src="script.js" defer></script>
+</body>
+</html>
