@@ -31,7 +31,11 @@
         <div class="workspace">
             <header class="topbar">
                 <h1 class="page-title">Доходы и расходы — Главная</h1>
-                <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-label="Переключить тему">🌙 Тёмная</button>
+                <div class="topbar-actions">
+                    <span class="user-badge" id="current-username" hidden></span>
+                    <button type="button" id="logout-btn" class="logout-btn" hidden>Выйти</button>
+                    <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-label="Переключить тему">🌙 Тёмная</button>
+                </div>
             </header>
 
             <main class="content-area">

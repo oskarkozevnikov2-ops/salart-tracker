@@ -4,7 +4,7 @@
 
 // ==================== КОНСТАНТЫ ====================
 
-const STORAGE_KEY = 'finance_app_data';
+const API_URL = '/api/transactions';
 const THEME_KEY = 'finance_app_theme';
 const RECENT_LIMIT = 5;
 
@@ -41,6 +41,7 @@ const CATEGORIES = {
 let transactions = [];
 let currentType = 'income';
 let analyticsPeriod = 'month';
+let currentUser = null;
 
 const filters = {
     type: 'all',
@@ -55,14 +56,119 @@ const filters = {
 
 document.addEventListener('DOMContentLoaded', init);
 
-function init() {
+async function init() {
     initTheme();
-    loadTransactions();
 
     const page = document.body.dataset.page || 'home';
+    currentUser = await fetchCurrentUser();
+
+    if (page === 'auth') {
+        if (currentUser) {
+            window.location.href = 'index.html';
+            return;
+        }
+        initAuthPage();
+        return;
+    }
+
+    if (!currentUser) {
+        window.location.href = 'login.html';
+        return;
+    }
+
+    setupUserBar(currentUser);
+    await loadTransactions();
+
     if (page === 'home') initHomePage();
     if (page === 'transactions') initTransactionsPage();
     if (page === 'analytics') initAnalyticsPage();
+}
+
+// ==================== АВТОРИЗАЦИЯ ====================
+
+async function fetchCurrentUser() {
+    try {
+        const res = await fetch('/api/auth/me');
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data.user || null;
+    } catch {
+        return null;
+    }
+}
+
+function setupUserBar(user) {
+    const badge = document.getElementById('current-username');
+    const logoutBtn = document.getElementById('logout-btn');
+
+    if (badge) {
+        badge.textContent = `👤 ${user.username}`;
+        badge.hidden = false;
+    }
+
+    if (logoutBtn) {
+        logoutBtn.hidden = false;
+        logoutBtn.addEventListener('click', async () => {
+            try {
+                await fetch('/api/auth/logout', { method: 'POST' });
+            } finally {
+                window.location.href = 'login.html';
+            }
+        });
+    }
+}
+
+function initAuthPage() {
+    const tabs = document.querySelectorAll('.auth-tab');
+    const form = document.getElementById('auth-form');
+    const usernameInput = document.getElementById('auth-username');
+    const passwordInput = document.getElementById('auth-password');
+    const submitBtn = document.getElementById('auth-submit-btn');
+    const errorEl = document.getElementById('auth-error');
+
+    let mode = 'login';
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            mode = tab.dataset.authMode;
+            submitBtn.textContent = mode === 'register' ? 'Зарегистрироваться' : 'Войти';
+            passwordInput.autocomplete = mode === 'register' ? 'new-password' : 'current-password';
+            clearError(errorEl);
+        });
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearError(errorEl);
+
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value;
+
+        if (username.length < 3) {
+            return showError(errorEl, 'Имя пользователя должно быть не короче 3 символов.');
+        }
+        if (password.length < 4) {
+            return showError(errorEl, 'Пароль должен содержать минимум 4 символа.');
+        }
+
+        const endpoint = mode === 'register' ? '/api/auth/register' : '/api/auth/login';
+        try {
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                return showError(errorEl, data.error || 'Ошибка авторизации.');
+            }
+            window.location.href = 'index.html';
+        } catch {
+            showError(errorEl, 'Не удалось связаться с сервером.');
+        }
+    });
 }
 
 // ==================== ТЕМА ОФОРМЛЕНИЯ ====================
@@ -123,7 +229,7 @@ function initHomePage() {
         });
     });
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
         clearError(error);
 
@@ -142,23 +248,26 @@ function initHomePage() {
             return showError(error, 'Выберите дату.');
         }
 
-        addTransaction({
-            type: currentType,
-            amount: amountVal,
-            category: categoryVal,
-            description: descriptionVal,
-            date: dateVal
-        });
-
-        form.reset();
-        setDefaultDate(date);
-        amount.focus();
-        renderHomePage();
+        try {
+            await addTransaction({
+                type: currentType,
+                amount: amountVal,
+                category: categoryVal,
+                description: descriptionVal,
+                date: dateVal
+            });
+            form.reset();
+            setDefaultDate(date);
+            amount.focus();
+            renderHomePage();
+        } catch (err) {
+            showError(error, err.message || 'Не удалось сохранить операцию.');
+        }
     });
 
-    recentList.addEventListener('click', (e) => {
+    recentList.addEventListener('click', async (e) => {
         const btn = e.target.closest('.delete-btn');
-        if (btn && deleteTransaction(btn.dataset.id)) {
+        if (btn && await deleteTransaction(btn.dataset.id)) {
             renderHomePage();
         }
     });
@@ -275,9 +384,9 @@ function initTransactionsPage() {
         renderFilteredTransactions();
     });
 
-    listEl.addEventListener('click', (e) => {
+    listEl.addEventListener('click', async (e) => {
         const btn = e.target.closest('.delete-btn');
-        if (btn && deleteTransaction(btn.dataset.id)) {
+        if (btn && await deleteTransaction(btn.dataset.id)) {
             renderFilteredTransactions();
         }
     });
@@ -606,43 +715,53 @@ function renderLineChart(container, months) {
 
 // ==================== РАБОТА С ДАННЫМИ ====================
 
-function loadTransactions() {
+async function loadTransactions() {
     try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        transactions = raw ? JSON.parse(raw) : [];
-        if (!Array.isArray(transactions)) transactions = [];
+        const res = await fetch(API_URL);
+        if (res.status === 401) {
+            window.location.href = 'login.html';
+            return;
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        transactions = Array.isArray(data) ? data : [];
     } catch (e) {
-        console.error('Ошибка чтения localStorage:', e);
+        console.error('Ошибка загрузки транзакций с сервера:', e);
         transactions = [];
     }
 }
 
-function saveTransactions() {
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
-    } catch (e) {
-        console.error('Ошибка записи в localStorage:', e);
+async function addTransaction(data) {
+    const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    });
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok) {
+        throw new Error(payload.error || 'Ошибка сохранения операции на сервере.');
     }
+    transactions.unshift(payload);
+    return payload;
 }
 
-function addTransaction(data) {
-    const transaction = {
-        id: Date.now().toString() + Math.random().toString(36).slice(2, 7),
-        type: data.type,
-        amount: Math.round(parseFloat(data.amount) * 100) / 100,
-        category: data.category,
-        description: (data.description || '').trim(),
-        date: data.date
-    };
-    transactions.unshift(transaction);
-    saveTransactions();
-}
-
-function deleteTransaction(id) {
+async function deleteTransaction(id) {
     if (!confirm('Удалить эту операцию?')) return false;
-    transactions = transactions.filter(t => t.id !== id);
-    saveTransactions();
-    return true;
+    try {
+        const res = await fetch(`${API_URL}/${encodeURIComponent(id)}`, {
+            method: 'DELETE'
+        });
+        if (!res.ok) {
+            const payload = await res.json().catch(() => ({}));
+            throw new Error(payload.error || 'Ошибка удаления операции.');
+        }
+        transactions = transactions.filter(t => t.id !== id);
+        return true;
+    } catch (e) {
+        console.error('Ошибка удаления транзакции:', e);
+        alert(e.message || 'Не удалось удалить операцию.');
+        return false;
+    }
 }
 
 // ==================== РАСЧЁТЫ И УТИЛИТЫ ====================

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Вход и регистрация — FinTracker">
+    <title>FinTracker — Вход</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="auth">
+    <div class="auth-shell">
+        <div class="auth-card bi-card">
+            <div class="auth-header">
+                <div class="brand">
+                    <span class="brand-icon">₽</span>
+                    <span>FinTracker</span>
+                </div>
+                <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-label="Переключить тему">🌙 Тёмная</button>
+            </div>
+
+            <div class="auth-tabs" role="tablist">
+                <button type="button" class="auth-tab active" data-auth-mode="login">Вход</button>
+                <button type="button" class="auth-tab" data-auth-mode="register">Регистрация</button>
+            </div>
+
+            <form id="auth-form" novalidate>
+                <div class="form-group">
+                    <label for="auth-username" class="form-label">Имя пользователя</label>
+                    <input type="text" id="auth-username" class="form-input"
+                           placeholder="Например: alex" minlength="3" maxlength="32" required autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label for="auth-password" class="form-label">Пароль</label>
+                    <input type="password" id="auth-password" class="form-input"
+                           placeholder="Минимум 4 символа" minlength="4" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" id="auth-submit-btn" class="submit-btn">Войти</button>
+                <p class="form-error" id="auth-error" role="alert" hidden></p>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js" defer></script>
+</body>
+</html>
