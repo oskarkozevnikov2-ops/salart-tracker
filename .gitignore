@@ -1,4 +1,5 @@
 .env
+.netlify/
 *.db
 *.db-wal
 *.db-shm
