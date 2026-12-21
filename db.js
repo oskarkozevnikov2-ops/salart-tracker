@@ -1,8 +1,12 @@
 const path = require('node:path');
-const { createClient } = require('@libsql/client');
 
 const LOCAL_DB_URL = 'file:' + path.join(__dirname, 'budget.db').replace(/\\/g, '/');
 const dbUrl = process.env.TURSO_DATABASE_URL || LOCAL_DB_URL;
+
+// Для удалённого Turso используем pure-JS HTTP-клиент (без нативных бинарников под Linux/Windows)
+const { createClient } = dbUrl.startsWith('file:')
+    ? require('@libsql/client')
+    : require('@libsql/client/http');
 
 const client = createClient({
     url: dbUrl,
